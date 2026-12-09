@@ -1,3 +1,53 @@
 ---
-return Astro.redirect('/contact#project-inquiry', 301);
+import Default from '../components/Default.astro';
+
+const services = [
+  {
+    title: 'MVPs and web apps',
+    description: 'Build a first version around the workflow your users need most.',
+  },
+  {
+    title: 'Features and integrations',
+    description: 'Add a feature to an existing TypeScript app or connect it to an external API.',
+  },
+  {
+    title: 'Debugging and code review',
+    description: 'Track down a bug, improve type safety, or simplify a hard-to-maintain part of your codebase.',
+  },
+];
 ---
+
+<Default title='Freelance TypeScript Development — Abbas Puzi' description='Hire Abbas Puzi for TypeScript web apps, features, API integrations, and debugging.' layout='wide'>
+  <header class='portfolio-grid border-x border-b border-line px-5 py-16 sm:px-8 sm:py-24 lg:px-12 xl:px-16'>
+    <p class='font-mono text-sm uppercase tracking-[0.14em] text-accent'>Freelance development</p>
+    <h1 class='mt-5 max-w-4xl text-[clamp(2.8rem,7vw,6rem)] font-semibold leading-[0.94] tracking-[-0.06em] text-ink'>
+      TypeScript development for web products.
+    </h1>
+    <p class='mt-6 max-w-xl text-lg leading-relaxed text-ink-muted'>
+      I’m Abbas Puzi. I help teams build focused MVPs, ship features, and fix problems in existing web apps.
+    </p>
+    <a href='/contact#project-inquiry' class='mt-8 inline-flex bg-ink px-5 py-3 font-mono text-sm font-semibold text-background transition-colors hover:bg-accent'>
+      Discuss your project
+    </a>
+  </header>
+
+  <section aria-labelledby='services' class='border-x border-b border-line px-5 py-12 sm:px-8 lg:px-12 xl:px-16'>
+    <h2 id='services' class='text-3xl font-semibold tracking-tight text-ink'>How I can help</h2>
+    <ul class='mt-6 grid gap-px border border-line bg-line md:grid-cols-3'>
+      {services.map(({ title, description }) => (
+        <li class='bg-background p-6'>
+          <h3 class='text-xl font-semibold text-ink'>{title}</h3>
+          <p class='mt-3 leading-relaxed text-ink-muted'>{description}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class='border-x border-line px-5 py-12 sm:px-8 lg:px-12 xl:px-16'>
+    <h2 class='text-3xl font-semibold tracking-tight text-ink'>What I’m building</h2>
+    <p class='mt-4 text-ink-muted'>
+      I’m currently building <a href='https://walimah.co/' class='font-semibold text-ink underline underline-offset-4 hover:text-accent'>walimah.co</a>.
+      You can also see more of my <a href='/projects' class='font-semibold text-ink underline underline-offset-4 hover:text-accent'>projects</a>.
+    </p>
+  </section>
+</Default>
