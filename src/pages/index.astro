@@ -5,10 +5,11 @@ import ProjectDate from '../components/ProjectDate.astro';
 import { selectedProjects } from '../data/projects';
 
 const experience = [
-  ['2025–Now', 'Senior Software Engineer', 'BloomThis Flora'],
-  ['2024', 'Web Developer', 'CTOS Credit Systems'],
-  ['2023', 'Software Engineer', 'Petronas Digital / FPT'],
-  ['2022', 'Software Developer', 'Maybank'],
+  { company: 'Al Rajhi', role: 'Frontend Developer' },
+  { company: 'Sciple Labs (BloomThis)', role: 'Senior Software Engineer', dates: '2025 – 10 Dec 2026' },
+  { company: 'CTOS Credit Systems', role: 'Web Developer', dates: '2024' },
+  { company: 'Petronas Digital / FPT', role: 'Software Engineer', dates: '2023' },
+  { company: 'Maybank', role: 'Software Developer', dates: '2022' },
 ];
 ---
 
@@ -64,11 +65,11 @@ const experience = [
   <section class="mt-16 sm:mt-20">
     <h2 class="section-heading mb-5">Experience</h2>
     <ol class="divide-y divide-line border-y border-line">
-      {experience.map(([date, role, company]) => (
-        <li class="grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-1 py-4 sm:grid-cols-[1fr_1fr_6rem]">
+      {experience.map(({ dates, role, company }) => (
+        <li class="grid items-baseline gap-x-4 gap-y-1 py-4 sm:grid-cols-[1fr_1fr_9rem]">
           <h3 class="font-semibold">{company}</h3>
-          <span class="col-start-1 text-sm text-ink-muted sm:col-auto sm:text-base">{role}</span>
-          <span class="col-start-2 row-start-1 text-right font-mono text-xs text-ink-faint sm:col-auto sm:row-auto">{date}</span>
+          <span class="text-sm text-ink-muted sm:text-base">{role}</span>
+          {dates && <span class="text-xs tabular-nums text-ink-faint sm:text-right">{dates}</span>}
         </li>
       ))}
     </ol>

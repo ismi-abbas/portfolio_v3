@@ -13,6 +13,19 @@ interface Project {
 
 export const projects: Project[] = [
   {
+    title: 'RheaHR',
+    firstCommit: '2026-10-27', // 1b3609b
+    description: 'HR software for Malaysian teams to manage employee records, approve leave requests, and run payroll.',
+    techStacks: ['React', 'Vite', 'Hono', 'Bun', 'PostgreSQL'],
+    appLink: 'https://rheahr.com/',
+    status: 'active',
+    featured: {
+      title: 'RheaHR',
+      description: 'Employee records, leave, and payroll for Malaysian teams.',
+      mark: 'M5 24V4h9a6 6 0 0 1 0 12H5m9 0 8 8M9 10h4',
+    },
+  },
+  {
     title: 'IKSN',
     firstCommit: '2024-11-25', // 95c96bf (backend, earlier than frontend)
     description:
