@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { env } from 'cloudflare:workers';
 
 export const prerender = false;
 
@@ -15,7 +16,7 @@ function json(body: object, status: number) {
   });
 }
 
-export const POST: APIRoute = async ({ request, locals }) => {
+export const POST: APIRoute = async ({ request }) => {
   const origin = request.headers.get('Origin');
   if (origin && origin !== new URL(request.url).origin) {
     return json({ error: 'Invalid request origin.' }, 403);
@@ -65,7 +66,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   }
 
   try {
-    const result = await locals.runtime.env.CONTACT_DB.prepare(
+    const result = await env.CONTACT_DB.prepare(
       `INSERT INTO contact_submissions (name, email, project_details)
        VALUES (?1, ?2, ?3)`,
     )

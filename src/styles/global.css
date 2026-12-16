@@ -1,23 +1,44 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-background: #fafafa;
+  --color-surface: #ffffff;
+  --color-surface-2: #eeeeee;
+  --color-line: #dedede;
+  --color-ink: #181818;
+  --color-ink-muted: #494949;
+  --color-ink-faint: #646464;
+  --color-accent: #090909;
+  --color-accent-strong: #333333;
+  --color-accent-soft: #eaeaea;
+  --color-accent-inverse: #f5f5f5;
+  --color-primary: #872341;
+  --color-secondary: #BE3144;
+  --color-tertiary: #F05941;
+
+  --font-display: 'Schibsted Grotesk Variable', sans-serif;
+  --font-sans: 'Schibsted Grotesk Variable', sans-serif;
+  --font-mono: 'Google Sans Code Variable', monospace;
+
+  --animate-reveal: reveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes reveal {
+    0% {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
 
 @layer base {
   :root {
     color-scheme: light;
-    --font-sans: 'Schibsted Grotesk Variable', sans-serif;
-    --font-mono: 'Google Sans Code Variable', monospace;
-    --color-background: #fafafa;
-    --color-surface: #ffffff;
-    --color-surface-2: #eeeeee;
-    --color-line: #dedede;
-    --color-ink: #181818;
-    --color-ink-muted: #494949;
-    --color-ink-faint: #646464;
-    --color-accent: #090909;
-    --color-accent-strong: #333333;
-    --color-accent-soft: #eaeaea;
-    --color-accent-inverse: #f5f5f5;
   }
 
   :root.dark {

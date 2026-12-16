@@ -268,7 +268,7 @@ export const options: ChartOptions<'bar'> = {
       callbacks: {
         label: function (context) {
           const label = context.dataset.label || '';
-          const value = context.parsed.x;
+          const value = context.parsed.x ?? 0;
           return `${label}: ${value.toLocaleString()} characters`;
         },
       },

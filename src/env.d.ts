@@ -21,10 +21,13 @@ interface ContactDatabase {
   prepare(query: string): ContactDatabaseStatement;
 }
 
-type CloudflareRuntime = import('@astrojs/cloudflare').Runtime<{
-  CONTACT_DB: ContactDatabase;
-}>;
+declare module 'cloudflare:workers' {
+  export const env: {
+    CONTACT_DB: ContactDatabase;
+    [key: string]: unknown;
+  };
+}
 
 declare namespace App {
-  interface Locals extends CloudflareRuntime {}
+  interface Locals extends import('@astrojs/cloudflare').Runtime {}
 }
