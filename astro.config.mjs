@@ -15,7 +15,7 @@ const sanityVersion = '4.12.0';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://ismiabbas.xyz/',
+  site: 'https://ismiabbas.dev/',
   vite: {
     define: {
       'process.env.PKG_BUILD_VERSION': JSON.stringify(sanityVersion),

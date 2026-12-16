@@ -4,9 +4,9 @@
 
 ## Main pages
 
-- [Home](https://ismiabbas.xyz/): Profile, selected work, capabilities, and experience.
-- [Projects](https://ismiabbas.xyz/projects): Selected software projects and case studies.
-- [Blog](https://ismiabbas.xyz/blog): Articles about software engineering and development.
-- [Talks](https://ismiabbas.xyz/talks): Technical talks and presentations.
-- [Contact](https://ismiabbas.xyz/contact): Contact details and ways to work together.
-- [Code stats](https://ismiabbas.xyz/code-stats): Public coding activity and statistics.
+- [Home](https://ismiabbas.dev/): Profile, selected work, capabilities, and experience.
+- [Projects](https://ismiabbas.dev/projects): Selected software projects and case studies.
+- [Blog](https://ismiabbas.dev/blog): Articles about software engineering and development.
+- [Talks](https://ismiabbas.dev/talks): Technical talks and presentations.
+- [Contact](https://ismiabbas.dev/contact): Contact details and ways to work together.
+- [Code stats](https://ismiabbas.dev/code-stats): Public coding activity and statistics.
