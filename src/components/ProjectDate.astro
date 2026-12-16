@@ -1,0 +1,17 @@
+---
+interface Props {
+  date: string;
+}
+
+const { date } = Astro.props;
+const formatted = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+}).format(new Date(date));
+---
+
+<time datetime={date} title="First commit" class="whitespace-nowrap text-xs tabular-nums text-ink-faint">
+  <span class="sr-only">First commit </span>{formatted}
+</time>

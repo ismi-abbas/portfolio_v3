@@ -13,12 +13,12 @@ const { node } = Astro.props;
 const { code, language, filename } = node;
 ---
 
-<div class='code-block relative my-8 overflow-hidden border border-line bg-[oklch(0.16_0.012_58)]'>
-  <div class='absolute right-0 top-0 z-10 flex border-b border-l border-[oklch(0.34_0.015_58)] bg-[oklch(0.2_0.012_58)]'>
-    {filename && <div class='border-r border-[oklch(0.34_0.015_58)] px-3 py-2 font-mono text-[0.65rem] text-[oklch(0.74_0.14_43)]'>{filename}</div>}
+<div class='code-block relative my-8 overflow-hidden border border-line bg-[#1a1a1a]'>
+  <div class='absolute right-0 top-0 z-10 flex border-b border-l border-[#404040] bg-[#222222]'>
+    {filename && <div class='border-r border-[#404040] px-3 py-2 font-mono text-[0.65rem] text-[#eeeeee]'>{filename}</div>}
     <button
       type='button'
-      class='copy-button px-3 py-2 font-mono text-[0.65rem] uppercase tracking-[0.08em] text-[oklch(0.74_0.14_43)] transition-colors hover:bg-[oklch(0.26_0.014_58)]'
+      class='copy-button px-3 py-2 font-mono text-[0.65rem] uppercase tracking-[0.08em] text-[#eeeeee] transition-colors hover:bg-[#333333]'
       data-code={code}>
       Copy
     </button>

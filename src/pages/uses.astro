@@ -47,36 +47,15 @@ const equipment = [
   title='Uses — Abbas Puzi'
   description='The computers, peripherals, and equipment Abbas Puzi uses for development.'
   layout='wide'>
-  <PageHeader
-    index='04'
-    label='Tools and equipment'
-    title='The objects behind the output.'
-    description='A practical inventory of the machines and peripherals I use to build software, communicate, and occasionally disappear into a game.'
-  />
+  <PageHeader title="Tools and equipment" description="The machines and peripherals I use for work and gaming." />
 
-  <section class='grid border-x border-line md:grid-cols-2'>
-    {
-      equipment.map((item, index) => (
-        <article class:list={['group border-b border-line', index % 2 === 0 && 'md:border-r']}>
-          <div class='overflow-hidden border-b border-line bg-surface-2'>
-            <Image
-              src={item.image}
-              alt={item.title}
-              width={720}
-              height={460}
-              class='aspect-[8/5] size-full object-cover grayscale transition duration-700 group-hover:scale-[1.015] group-hover:grayscale-0'
-            />
-          </div>
-          <div class='grid gap-6 p-5 sm:p-8 lg:grid-cols-[2rem_1fr]'>
-            <span class='font-mono text-xs text-ink-faint'>{String(index + 1).padStart(2, '0')}</span>
-            <div>
-              <p class='font-mono text-[0.68rem] uppercase tracking-[0.12em] text-accent'>{item.category}</p>
-              <h2 class='mt-2 text-2xl font-semibold tracking-tight'>{item.title}</h2>
-              <p class='mt-4 max-w-lg leading-relaxed text-ink-muted'>{item.description}</p>
-            </div>
-          </div>
-        </article>
-      ))
-    }
+  <section class="grid gap-10 sm:grid-cols-2">
+    {equipment.map((item) => (
+      <article>
+        <Image src={item.image} alt={item.title} width={720} height={460} class="aspect-[8/5] w-full rounded-lg object-cover" />
+        <h2 class="mt-4 section-heading">{item.title}</h2>
+        <p class="mt-2 leading-relaxed text-ink-muted">{item.description}</p>
+      </article>
+    ))}
   </section>
 </Default>

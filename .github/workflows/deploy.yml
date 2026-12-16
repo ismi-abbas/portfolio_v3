@@ -1,9 +1,7 @@
 name: Deploy site
 
 on:
-  push:
-    branches:
-      - main
+  # Cloudflare Workers Builds deploys pushes to main.
   repository_dispatch:
     types:
       - sanity-publish

@@ -30,12 +30,12 @@ const visualEditingEnabled = import.meta.env.PUBLIC_SANITY_VISUAL_EDITING_ENABLE
       type={type}
     />
   </head>
-  <body class='flex w-full flex-col items-center bg-background text-ink'>
+  <body class='flex min-h-dvh w-full flex-col items-center bg-background text-ink'>
     <Header />
     <main
       class:list={[
-        'flex min-h-dvh w-full flex-col px-5 md:px-8',
-        layout === 'wide' ? 'max-w-[82rem]' : 'mt-6 max-w-2xl md:px-6',
+        'flex w-full grow flex-col',
+        layout === 'wide' ? 'site-width' : 'mt-6 max-w-2xl px-5',
       ]}>
       <slot />
       {visualEditingEnabled && <VisualEditing enabled />}
