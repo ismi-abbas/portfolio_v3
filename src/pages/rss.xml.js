@@ -2,7 +2,7 @@ import rss from '@astrojs/rss';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import { createMetaDescription, getPublishedPosts } from '../lib/blog';
 
-export const prerender = true;
+export const prerender = false;
 
 export async function GET(context) {
   const posts = await getPublishedPosts();
@@ -11,10 +11,10 @@ export async function GET(context) {
     description: SITE_DESCRIPTION,
     site: context.site,
     items: posts.map((post) => ({
-      title: post.data.title,
+      title: post.title,
       description: createMetaDescription(post),
-      pubDate: post.data.publishedAt,
-      link: `/blog/${post.id}/`,
+      pubDate: post.publishedAt,
+      link: `/blog/${post.slug}/`,
     })),
   });
 }

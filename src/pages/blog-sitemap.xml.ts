@@ -1,14 +1,14 @@
 import type { APIRoute } from 'astro';
 import { getPublishedPosts } from '../lib/blog';
 
-export const prerender = true;
+export const prerender = false;
 
 export const GET: APIRoute = async ({ site }) => {
   const baseUrl = site ?? new URL('https://ismiabbas.dev');
   const posts = await getPublishedPosts();
   const locations = [
     new URL('/blog', baseUrl).href,
-    ...posts.map((post) => new URL(`/blog/${encodeURIComponent(post.id)}`, baseUrl).href),
+    ...posts.map((post) => new URL(`/blog/${encodeURIComponent(post.slug)}`, baseUrl).href),
   ];
 
   const body = `<?xml version="1.0" encoding="UTF-8"?>

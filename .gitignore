@@ -2,6 +2,7 @@
 dist/
 # generated types
 .astro/
+.emdash/
 
 # dependencies
 node_modules/

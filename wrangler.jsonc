@@ -11,6 +11,23 @@
       "binding": "CONTACT_DB",
       "database_name": "portfolio-contact-submissions",
       "database_id": "2acd0cde-3c34-49de-8c29-4012014d32c6"
+    },
+    {
+      "binding": "DB",
+      "database_name": "portfolio-emdash-db",
+      "database_id": "14ee883c-e257-44b4-8fdd-9aebb8b72f67"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "portfolio-emdash-media"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "SESSION",
+      "id": "b6acb318caa14adca50d19332f2019d0"
     }
   ]
 }

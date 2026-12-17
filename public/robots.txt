@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /_emdash/
 
 Sitemap: https://ismiabbas.dev/sitemap-index.xml
 Sitemap: https://ismiabbas.dev/blog-sitemap.xml
