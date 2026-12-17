@@ -2,11 +2,10 @@ import {
   extractPlainText,
   getEmDashCollection,
   getEmDashEntry,
-  getEntryTerms,
-  getTermsForEntries,
   type EditProxy,
   type ImageValue,
   type PortableTextBlock,
+  type TaxonomyTerm,
 } from 'emdash';
 
 interface EmDashPostData {
@@ -22,6 +21,7 @@ interface EmDashPostData {
   updated_at?: string | Date | null;
   createdAt?: string | Date | null;
   created_at?: string | Date | null;
+  terms?: Record<string, TaxonomyTerm[]>;
 }
 
 export interface BlogPost {
@@ -69,10 +69,7 @@ function resolveCoverImageAlt(value: ImageValue | string | null | undefined): st
   return value.alt || undefined;
 }
 
-function mapEmDashPost(
-  entry: { id: string; data: EmDashPostData; edit: EditProxy },
-  categories: string[],
-): BlogPost {
+function mapEmDashPost(entry: { id: string; data: EmDashPostData; edit: EditProxy }): BlogPost {
   const now = new Date();
   const content = Array.isArray(entry.data.content) ? entry.data.content : [];
   const publishedAt = toDate(
@@ -81,9 +78,10 @@ function mapEmDashPost(
   );
   const updatedAt = toOptionalDate(entry.data.updatedAt ?? entry.data.updated_at);
   const featuredImage = entry.data.featured_image ?? undefined;
+  const categories = (entry.data.terms?.category ?? []).map((term) => term.label);
 
   return {
-    id: entry.id,
+    id: entry.data.id || entry.id,
     slug: entry.data.slug || entry.id,
     title: entry.data.title || 'Untitled',
     description: entry.data.excerpt?.trim() || undefined,
@@ -110,25 +108,8 @@ export async function getPublishedPosts(): Promise<BlogPost[]> {
       return [];
     }
 
-    let categoryMap = new Map<string, Array<{ label: string }>>();
-    try {
-      categoryMap = await getTermsForEntries(
-        'posts',
-        entries.map((entry) => entry.id),
-        'category',
-      );
-    } catch {
-      // Categories taxonomy may not be populated yet
-    }
-
     return entries
-      .map((entry) => {
-        const terms = categoryMap.get(entry.id) ?? [];
-        return mapEmDashPost(
-          entry,
-          terms.map((term) => term.label),
-        );
-      })
+      .map((entry) => mapEmDashPost(entry))
       .sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime());
   } catch {
     return [];
@@ -139,16 +120,7 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
   try {
     const { entry, error } = await getEmDashEntry<'posts', EmDashPostData>('posts', slug);
     if (error || !entry) return null;
-
-    let categories: string[] = [];
-    try {
-      const terms = await getEntryTerms('posts', entry.id, 'category');
-      categories = terms.map((term) => term.label);
-    } catch {
-      // Categories taxonomy may not be populated yet
-    }
-
-    return mapEmDashPost(entry, categories);
+    return mapEmDashPost(entry);
   } catch {
     return null;
   }
