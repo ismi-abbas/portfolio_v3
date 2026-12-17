@@ -1,14 +1,14 @@
 import type { APIRoute } from 'astro';
-import { getPosts } from '../sanity/utils';
+import { getPublishedPosts } from '../lib/blog';
 
 export const prerender = true;
 
 export const GET: APIRoute = async ({ site }) => {
   const baseUrl = site ?? new URL('https://ismiabbas.dev');
-  const posts = await getPosts();
+  const posts = await getPublishedPosts();
   const locations = [
     new URL('/blog', baseUrl).href,
-    ...posts.map((post) => new URL(`/blog/${encodeURIComponent(post.slug.current)}`, baseUrl).href),
+    ...posts.map((post) => new URL(`/blog/${encodeURIComponent(post.id)}`, baseUrl).href),
   ];
 
   const body = `<?xml version="1.0" encoding="UTF-8"?>

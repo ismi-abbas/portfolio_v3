@@ -1,94 +1,58 @@
 ---
-import type { Image, SanityDocument } from '@sanity/types';
+import { render } from 'astro:content';
 import Default from '../../components/Default.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
-import Markdown from '../../components/Markdown.astro';
-import PortableText from '../../components/PortableText.astro';
-import { loadQuery } from '../../sanity/lib/load-query';
-import { urlFor } from '../../sanity/lib/urlFor';
-
-interface Post extends SanityDocument {
-  title: string;
-  description?: string;
-  mainImage?: Image;
-  slug: { current: string };
-  body: any;
-  markdownBody?: string;
-  _updatedAt: string;
-}
-
-function createMetaDescription(post: Post) {
-  const authoredDescription = post.description?.trim() ?? '';
-  const bodyText = Array.isArray(post.body)
-    ? post.body
-        .flatMap((block: any) => (Array.isArray(block?.children) ? block.children : []))
-        .map((child: any) => (typeof child?.text === 'string' ? child.text : ''))
-        .join(' ')
-    : '';
-  const description =
-    authoredDescription.length >= 80
-      ? authoredDescription
-      : [authoredDescription, bodyText].filter(Boolean).join('. ');
-  const normalized = description.replace(/\s+/g, ' ').trim() || `A field note by Abbas Puzi about ${post.title}.`;
-
-  if (normalized.length <= 160) return normalized;
-
-  const excerpt = normalized.slice(0, 157);
-  const lastSpace = excerpt.lastIndexOf(' ');
-  return `${excerpt.slice(0, lastSpace >= 120 ? lastSpace : 157)}…`;
-}
+import { createMetaDescription, getPublishedPosts, type BlogPost } from '../../lib/blog';
 
 export const prerender = true;
 
 export async function getStaticPaths() {
-  const { data: posts } = await loadQuery<Array<Pick<Post, 'slug'>>>({
-    query: `*[_type == "post" && defined(slug.current)] { slug }`,
-  });
-
-  return (posts ?? []).map(({ slug }) => ({ params: { slug: slug.current } }));
+  const posts = await getPublishedPosts();
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
 }
 
-const slug = Astro.params.slug;
-if (!slug) {
-  return new Response(null, { status: 404, statusText: 'Not found' });
+interface Props {
+  post: BlogPost;
 }
 
-const { data: post } = await loadQuery<Post>({
-  query: `*[_type == "post" && slug.current == $slug][0]`,
-  params: { slug },
-});
-
-if (!post) {
-  return new Response(null, { status: 404, statusText: 'Not found' });
-}
-
+const { post } = Astro.props;
+const { Content } = await render(post);
 const metaDescription = createMetaDescription(post);
-const socialImage = post.mainImage
-  ? urlFor(post.mainImage).width(1200).height(630).fit('crop').url()
-  : undefined;
+const socialImage = post.data.coverImage;
+const revisedAt = post.data.updatedAt ?? post.data.publishedAt;
 ---
 
 <Default
-  title={`${post.title} — Abbas Puzi`}
+  title={`${post.data.title} — Abbas Puzi`}
   description={metaDescription}
   image={socialImage}
-  imageAlt={post.title}
-  imageWidth={post.mainImage ? 1200 : 2400}
-  imageHeight={post.mainImage ? 630 : 1260}
+  imageAlt={post.data.coverImageAlt ?? post.data.title}
+  imageWidth={socialImage ? 1200 : 2400}
+  imageHeight={socialImage ? 630 : 1260}
   type='article'
   layout='wide'>
   <article class="mx-auto mt-14 w-full max-w-2xl sm:mt-20">
     <header class="mb-10">
       <a href="/blog" class="text-link text-ink-muted">All notes</a>
-      <h1 class="mt-4 break-words text-4xl font-semibold leading-tight tracking-[-0.035em] sm:text-5xl">{post.title}</h1>
-      {post.description && <p class="mt-5 text-lg leading-relaxed text-ink-muted">{post.description}</p>}
-      {post._updatedAt && (
-        <p class="mt-4 text-sm text-ink-faint">Last revised <FormattedDate date={new Date(post._updatedAt)} /></p>
-      )}
+      <h1 class="mt-4 break-words text-4xl font-semibold leading-tight tracking-[-0.035em] sm:text-5xl">{post.data.title}</h1>
+      {post.data.description && <p class="mt-5 text-lg leading-relaxed text-ink-muted">{post.data.description}</p>}
+      <p class="mt-4 text-sm text-ink-faint">
+        Last revised <FormattedDate date={revisedAt} />
+        {post.data.categories.map((category) => <span> · {category}</span>)}
+      </p>
     </header>
 
-    {post.mainImage && (
-      <img width="1400" height="760" src={urlFor(post.mainImage).width(1600).url()} alt={post.title} class="mb-10 w-full rounded-lg" />
+    {post.data.coverImage && (
+      <img
+        width="1400"
+        height="760"
+        src={post.data.coverImage}
+        alt={post.data.coverImageAlt ?? post.data.title}
+        class="mb-10 w-full rounded-lg"
+      />
     )}
 
     <div class='article-content break-words prose prose-lg max-w-[46rem] text-ink-muted
@@ -96,12 +60,12 @@ const socialImage = post.mainImage
       prose-p:leading-[1.8] prose-p:text-ink-muted
       prose-a:font-medium prose-a:text-accent prose-a:decoration-line prose-a:underline-offset-4 hover:prose-a:text-accent-strong
       prose-strong:text-ink
-      prose-pre:overflow-x-auto prose-pre:border prose-pre:border-line prose-pre:bg-[#1a1a1a]
+      prose-pre:overflow-x-auto prose-pre:rounded-lg prose-pre:border prose-pre:border-line prose-pre:p-4
       prose-code:font-mono prose-code:text-sm
       prose-ul:text-ink-muted prose-ol:text-ink-muted prose-li:marker:text-accent
       prose-blockquote:border-0 prose-blockquote:bg-surface-2 prose-blockquote:px-6 prose-blockquote:py-3 prose-blockquote:not-italic prose-blockquote:text-ink-muted
       prose-hr:border-line prose-img:border prose-img:border-line'>
-      {post.markdownBody ? <Markdown markdown={post.markdownBody} /> : <PortableText portableText={post.body} />}
+      <Content />
     </div>
 
     <a href="/blog" class="text-link mt-12">Back to all notes</a>
@@ -122,16 +86,5 @@ const socialImage = post.mainImage
   .article-content :global(code:not(pre code)::before),
   .article-content :global(code:not(pre code)::after) {
     content: none;
-  }
-
-  .article-content :global(p > code:only-child) {
-    display: block;
-    overflow-x: auto;
-    border-color: oklch(0.34 0.015 58);
-    background: oklch(0.16 0.012 58);
-    padding: 1rem 1.25rem;
-    color: oklch(0.9 0.015 75);
-    line-height: 1.7;
-    white-space: pre;
   }
 </style>

@@ -2,9 +2,6 @@ name: Deploy site
 
 on:
   # Cloudflare Workers Builds deploys pushes to main.
-  repository_dispatch:
-    types:
-      - sanity-publish
   workflow_dispatch:
 
 permissions:

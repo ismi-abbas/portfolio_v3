@@ -1,17 +1,11 @@
 ---
-import { Image } from 'astro:assets';
 import Default from '../../components/Default.astro';
 import PageHeader from '../../components/PageHeader.astro';
-import { urlFor } from '../../sanity/lib/urlFor';
-import { getPosts } from '../../sanity/utils';
+import { getPublishedPosts } from '../../lib/blog';
 
 export const prerender = true;
 
-const posts = (await getPosts()).sort((a, b) => {
-  const dateA = new Date(a.publishedAt ?? a._createdAt).getTime();
-  const dateB = new Date(b.publishedAt ?? b._createdAt).getTime();
-  return dateB - dateA;
-});
+const posts = await getPublishedPosts();
 ---
 
 <Default
@@ -22,27 +16,32 @@ const posts = (await getPosts()).sort((a, b) => {
 
   {posts.length ? (
     <ol class="divide-y divide-line border-y border-line">
-      {posts.map((post) => {
-        const publishedAt = post.publishedAt ?? post._createdAt;
-        return (
-          <li>
-            <a href={`/blog/${post.slug.current}`} class="group flex items-center justify-between gap-6 py-7">
-              <div class="min-w-0 break-words">
-                <h2 class="section-heading underline-offset-4 group-hover:underline">{post.title}</h2>
-                {post.description && <p class="mt-2 leading-relaxed text-ink-muted">{post.description}</p>}
-                <p class="mt-3 text-sm text-ink-faint">
-                  <time datetime={publishedAt}>{new Date(publishedAt).toLocaleDateString('en-GB', { dateStyle: 'medium' })}</time>
-                  {post.categories?.map((category) => <span> · {category.title}</span>)}
-                </p>
-              </div>
-              {post.mainImage && (
-                <Image src={urlFor(post.mainImage).width(420).url()} alt="" width={420} height={280}
-                  class="hidden aspect-[3/2] w-40 shrink-0 rounded-md object-cover sm:block" />
-              )}
-            </a>
-          </li>
-        );
-      })}
+      {posts.map((post) => (
+        <li>
+          <a href={`/blog/${post.id}`} class="group flex items-center justify-between gap-6 py-7">
+            <div class="min-w-0 break-words">
+              <h2 class="section-heading underline-offset-4 group-hover:underline">{post.data.title}</h2>
+              {post.data.description && <p class="mt-2 leading-relaxed text-ink-muted">{post.data.description}</p>}
+              <p class="mt-3 text-sm text-ink-faint">
+                <time datetime={post.data.publishedAt.toISOString()}>
+                  {post.data.publishedAt.toLocaleDateString('en-GB', { dateStyle: 'medium' })}
+                </time>
+                {post.data.categories.map((category) => <span> · {category}</span>)}
+              </p>
+            </div>
+            {post.data.coverImage && (
+              <img
+                src={post.data.coverImage}
+                alt=""
+                width={420}
+                height={280}
+                loading="lazy"
+                class="hidden aspect-[3/2] w-40 shrink-0 rounded-md object-cover sm:block"
+              />
+            )}
+          </a>
+        </li>
+      ))}
     </ol>
   ) : <p class="text-ink-muted">No notes published yet.</p>}
 </Default>

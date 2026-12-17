@@ -1,0 +1,61 @@
+backend:
+  name: github
+  repo: ismi-abbas/portfolio_v3
+  branch: main
+
+site_url: https://ismiabbas.dev
+display_url: https://ismiabbas.dev
+
+media_folder: public/images/blog
+public_folder: /images/blog
+
+collections:
+  - name: blog
+    label: Blog Posts
+    label_singular: Blog Post
+    folder: src/content/blog
+    create: true
+    slug: '{{slug}}'
+    summary: '{{title}} ({{publishedAt | date("YYYY-MM-DD")}})'
+    sortable_fields:
+      fields: ['publishedAt', 'title']
+      default:
+        field: publishedAt
+        direction: descending
+    fields:
+      - name: title
+        label: Title
+        widget: string
+      - name: description
+        label: Description
+        widget: text
+        required: false
+        hint: Use 80 to 160 characters for social previews and search results.
+      - name: publishedAt
+        label: Published At
+        widget: datetime
+      - name: updatedAt
+        label: Last Revised
+        widget: datetime
+        required: false
+      - name: draft
+        label: Draft
+        widget: boolean
+        default: false
+        required: false
+      - name: categories
+        label: Categories
+        widget: list
+        required: false
+        hint: e.g. Backend, Database, Frontend
+      - name: coverImage
+        label: Cover Image
+        widget: image
+        required: false
+      - name: coverImageAlt
+        label: Cover Image Alt Text
+        widget: string
+        required: false
+      - name: body
+        label: Body
+        widget: markdown
