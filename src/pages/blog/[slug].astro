@@ -1,5 +1,4 @@
 ---
-import { render } from 'astro:content';
 import { Image as EmDashImage, PortableText } from 'emdash/ui';
 import Default from '../../components/Default.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
@@ -14,8 +13,6 @@ if (!post) {
   return new Response('Not found', { status: 404 });
 }
 
-const markdownRendered = post.source === 'markdown' ? await render(post.entry) : null;
-const MarkdownContent = markdownRendered?.Content;
 const metaDescription = createMetaDescription(post);
 const socialImage = post.coverImage;
 const revisedAt = post.updatedAt ?? post.publishedAt;
@@ -35,13 +32,13 @@ const revisedAt = post.updatedAt ?? post.publishedAt;
       <a href="/blog" class="text-link text-ink-muted">All notes</a>
       <h1
         class="mt-4 break-words text-4xl font-semibold leading-tight tracking-[-0.035em] sm:text-5xl"
-        {...(post.source === 'emdash' ? post.edit.title : {})}>
+        {...post.edit.title}>
         {post.title}
       </h1>
       {post.description && (
         <p
           class="mt-5 text-lg leading-relaxed text-ink-muted"
-          {...(post.source === 'emdash' ? post.edit.excerpt : {})}>
+          {...post.edit.excerpt}>
           {post.description}
         </p>
       )}
@@ -51,21 +48,13 @@ const revisedAt = post.updatedAt ?? post.publishedAt;
       </p>
     </header>
 
-    {post.source === 'emdash' && post.coverImageValue ? (
+    {post.coverImageValue && (
       <EmDashImage
         image={post.coverImageValue}
         alt={post.coverImageAlt ?? post.title}
         width={1400}
         height={760}
         priority
-        class="mb-10 w-full rounded-lg"
-      />
-    ) : post.coverImage && (
-      <img
-        width="1400"
-        height="760"
-        src={post.coverImage}
-        alt={post.coverImageAlt ?? post.title}
         class="mb-10 w-full rounded-lg"
       />
     )}
@@ -80,11 +69,7 @@ const revisedAt = post.updatedAt ?? post.publishedAt;
       prose-ul:text-ink-muted prose-ol:text-ink-muted prose-li:marker:text-accent
       prose-blockquote:border-0 prose-blockquote:bg-surface-2 prose-blockquote:px-6 prose-blockquote:py-3 prose-blockquote:not-italic prose-blockquote:text-ink-muted
       prose-hr:border-line prose-img:border prose-img:border-line'>
-      {post.source === 'emdash' ? (
-        <PortableText value={post.content} />
-      ) : (
-        MarkdownContent && <MarkdownContent />
-      )}
+      <PortableText value={post.content} />
     </div>
 
     <a href="/blog" class="text-link mt-12">Back to all notes</a>

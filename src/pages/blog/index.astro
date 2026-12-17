@@ -30,18 +30,9 @@ const posts = await getPublishedPosts();
                 {post.categories.map((category) => <span> · {category}</span>)}
               </p>
             </div>
-            {post.source === 'emdash' && post.coverImageValue ? (
+            {post.coverImageValue && (
               <EmDashImage
                 image={post.coverImageValue}
-                alt=""
-                width={420}
-                height={280}
-                loading="lazy"
-                class="hidden aspect-[3/2] w-40 shrink-0 rounded-md object-cover sm:block"
-              />
-            ) : post.coverImage && (
-              <img
-                src={post.coverImage}
                 alt=""
                 width={420}
                 height={280}

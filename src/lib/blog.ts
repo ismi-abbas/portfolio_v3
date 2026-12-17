@@ -1,4 +1,3 @@
-import { getCollection, type CollectionEntry } from 'astro:content';
 import {
   extractPlainText,
   getEmDashCollection,
@@ -12,9 +11,9 @@ import {
 
 interface EmDashPostData {
   id?: string;
-  slug?: string;
+  slug?: string | null;
   title?: string;
-  excerpt?: string;
+  excerpt?: string | null;
   content?: PortableTextBlock[];
   featured_image?: ImageValue | string | null;
   publishedAt?: string | Date | null;
@@ -25,7 +24,8 @@ interface EmDashPostData {
   created_at?: string | Date | null;
 }
 
-interface BaseBlogPost {
+export interface BlogPost {
+  id: string;
   slug: string;
   title: string;
   description?: string;
@@ -33,24 +33,12 @@ interface BaseBlogPost {
   updatedAt?: Date;
   categories: string[];
   coverImage?: string;
-  coverImageAlt?: string;
-  plainText: string;
-}
-
-export interface MarkdownBlogPost extends BaseBlogPost {
-  source: 'markdown';
-  entry: CollectionEntry<'blog'>;
-}
-
-export interface EmDashBlogPost extends BaseBlogPost {
-  source: 'emdash';
-  id: string;
-  content: PortableTextBlock[];
   coverImageValue?: ImageValue | string;
+  coverImageAlt?: string;
+  content: PortableTextBlock[];
+  plainText: string;
   edit: EditProxy;
 }
-
-export type BlogPost = MarkdownBlogPost | EmDashBlogPost;
 
 function toDate(value: unknown, fallback: Date): Date {
   if (value instanceof Date && !Number.isNaN(value.getTime())) return value;
@@ -81,38 +69,10 @@ function resolveCoverImageAlt(value: ImageValue | string | null | undefined): st
   return value.alt || undefined;
 }
 
-function stripMarkdown(body: string): string {
-  return body
-    .replace(/```[\s\S]*?```/g, ' ')
-    .replace(/`([^`]+)`/g, '$1')
-    .replace(/!\[[^\]]*\]\([^)]+\)/g, ' ')
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-    .replace(/^#{1,6}\s+/gm, '')
-    .replace(/[*_~>-]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function mapMarkdownPost(entry: CollectionEntry<'blog'>): MarkdownBlogPost {
-  return {
-    source: 'markdown',
-    slug: entry.id,
-    title: entry.data.title,
-    description: entry.data.description,
-    publishedAt: entry.data.publishedAt,
-    updatedAt: entry.data.updatedAt,
-    categories: entry.data.categories,
-    coverImage: entry.data.coverImage,
-    coverImageAlt: entry.data.coverImageAlt,
-    plainText: stripMarkdown(entry.body ?? ''),
-    entry,
-  };
-}
-
 function mapEmDashPost(
   entry: { id: string; data: EmDashPostData; edit: EditProxy },
   categories: string[],
-): EmDashBlogPost {
+): BlogPost {
   const now = new Date();
   const content = Array.isArray(entry.data.content) ? entry.data.content : [];
   const publishedAt = toDate(
@@ -123,7 +83,6 @@ function mapEmDashPost(
   const featuredImage = entry.data.featured_image ?? undefined;
 
   return {
-    source: 'emdash',
     id: entry.id,
     slug: entry.data.slug || entry.id,
     title: entry.data.title || 'Untitled',
@@ -140,7 +99,7 @@ function mapEmDashPost(
   };
 }
 
-async function getEmDashPublishedPosts(): Promise<EmDashBlogPost[]> {
+export async function getPublishedPosts(): Promise<BlogPost[]> {
   try {
     const { entries, error } = await getEmDashCollection<'posts', EmDashPostData>('posts', {
       status: 'published',
@@ -151,7 +110,7 @@ async function getEmDashPublishedPosts(): Promise<EmDashBlogPost[]> {
       return [];
     }
 
-    let categoryMap = new Map<string, Array<{ name: string }>>();
+    let categoryMap = new Map<string, Array<{ label: string }>>();
     try {
       categoryMap = await getTermsForEntries(
         'posts',
@@ -162,61 +121,37 @@ async function getEmDashPublishedPosts(): Promise<EmDashBlogPost[]> {
       // Categories taxonomy may not be populated yet
     }
 
-    return entries.map((entry) => {
-      const terms = categoryMap.get(entry.id) ?? [];
-      return mapEmDashPost(
-        entry,
-        terms.map((term) => term.name),
-      );
-    });
+    return entries
+      .map((entry) => {
+        const terms = categoryMap.get(entry.id) ?? [];
+        return mapEmDashPost(
+          entry,
+          terms.map((term) => term.label),
+        );
+      })
+      .sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime());
   } catch {
-    // EmDash setup wizard has not initialized the posts collection yet
     return [];
   }
-}
-
-export async function getPublishedPosts(): Promise<BlogPost[]> {
-  const [emdashPosts, markdownEntries] = await Promise.all([
-    getEmDashPublishedPosts(),
-    getCollection('blog', ({ data }) => !data.draft),
-  ]);
-
-  const bySlug = new Map<string, BlogPost>();
-
-  for (const entry of markdownEntries) {
-    bySlug.set(entry.id, mapMarkdownPost(entry));
-  }
-
-  // EmDash posts override matching Markdown slugs if migrated
-  for (const post of emdashPosts) {
-    bySlug.set(post.slug, post);
-  }
-
-  return Array.from(bySlug.values()).sort(
-    (a, b) => b.publishedAt.getTime() - a.publishedAt.getTime(),
-  );
 }
 
 export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
   try {
     const { entry, error } = await getEmDashEntry<'posts', EmDashPostData>('posts', slug);
-    if (!error && entry) {
-      let categories: string[] = [];
-      try {
-        const terms = await getEntryTerms('posts', entry.id, 'category');
-        categories = terms.map((term) => term.name);
-      } catch {
-        // Categories taxonomy may not be populated yet
-      }
-      return mapEmDashPost(entry, categories);
-    }
-  } catch {
-    // Fall back to local Markdown posts if EmDash is not initialized yet
-  }
+    if (error || !entry) return null;
 
-  const markdownEntries = await getCollection('blog', ({ data }) => !data.draft);
-  const match = markdownEntries.find((entry) => entry.id === slug);
-  return match ? mapMarkdownPost(match) : null;
+    let categories: string[] = [];
+    try {
+      const terms = await getEntryTerms('posts', entry.id, 'category');
+      categories = terms.map((term) => term.label);
+    } catch {
+      // Categories taxonomy may not be populated yet
+    }
+
+    return mapEmDashPost(entry, categories);
+  } catch {
+    return null;
+  }
 }
 
 export function createMetaDescription(post: BlogPost): string {
