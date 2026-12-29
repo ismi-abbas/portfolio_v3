@@ -1,5 +1,6 @@
 ---
 import { Image as EmDashImage, PortableText } from 'emdash/ui';
+import BlogCode from '../../components/BlogCode.astro';
 import Default from '../../components/Default.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import { createMetaDescription, getPostBySlug } from '../../lib/blog';
@@ -43,7 +44,7 @@ const revisedAt = post.updatedAt ?? post.publishedAt;
         </p>
       )}
       <p class="mt-4 text-sm text-ink-faint">
-        Last revised <FormattedDate date={revisedAt} />
+        Last revised <FormattedDate date={revisedAt} /> · {post.readingMinutes} min read
         {post.categories.map((category) => <span> · {category}</span>)}
       </p>
     </header>
@@ -69,7 +70,7 @@ const revisedAt = post.updatedAt ?? post.publishedAt;
       prose-ul:text-ink-muted prose-ol:text-ink-muted prose-li:marker:text-accent
       prose-blockquote:border-0 prose-blockquote:bg-surface-2 prose-blockquote:px-6 prose-blockquote:py-3 prose-blockquote:not-italic prose-blockquote:text-ink-muted
       prose-hr:border-line prose-img:border prose-img:border-line'>
-      <PortableText value={post.content} />
+      <PortableText value={post.content} components={{ type: { code: BlogCode } }} />
     </div>
 
     <a href="/blog" class="text-link mt-12">Back to all notes</a>

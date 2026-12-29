@@ -37,6 +37,7 @@ export interface BlogPost {
   coverImageAlt?: string;
   content: PortableTextBlock[];
   plainText: string;
+  readingMinutes: number;
   edit: EditProxy;
 }
 
@@ -72,6 +73,8 @@ function resolveCoverImageAlt(value: ImageValue | string | null | undefined): st
 function mapEmDashPost(entry: { id: string; data: EmDashPostData; edit: EditProxy }): BlogPost {
   const now = new Date();
   const content = Array.isArray(entry.data.content) ? entry.data.content : [];
+  const plainText = extractPlainText(content);
+  const wordCount = plainText.match(/\S+/g)?.length ?? 0;
   const publishedAt = toDate(
     entry.data.publishedAt ?? entry.data.published_at ?? entry.data.createdAt ?? entry.data.created_at,
     now,
@@ -92,7 +95,8 @@ function mapEmDashPost(entry: { id: string; data: EmDashPostData; edit: EditProx
     coverImageValue: featuredImage,
     coverImageAlt: resolveCoverImageAlt(featuredImage),
     content,
-    plainText: extractPlainText(content),
+    plainText,
+    readingMinutes: Math.max(1, Math.ceil(wordCount / 200)),
     edit: entry.edit,
   };
 }

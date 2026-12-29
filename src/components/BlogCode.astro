@@ -1,0 +1,17 @@
+---
+import hljs from 'highlight.js/lib/common';
+import 'highlight.js/styles/github-dark.css';
+
+interface Props {
+  node: { code: string; language?: string; filename?: string };
+}
+
+const { code, language, filename } = Astro.props.node;
+if (!code) return null;
+
+const grammar = language && hljs.getLanguage(language) ? language : 'plaintext';
+const highlighted = hljs.highlight(code, { language: grammar }).value;
+const label = filename || (language ? `Code: ${language}` : 'Code');
+---
+
+<pre class="hljs" tabindex="0" role="region" aria-label={label}>{filename && <span class="mb-3 block text-xs opacity-80">{filename}</span>}<code class={`language-${grammar}`} set:html={highlighted} /></pre>
